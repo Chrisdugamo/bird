@@ -25,9 +25,20 @@ export interface TripRecord {
   status: "completed" | "cancelled";
 }
 
+export type PayKind = "cash" | "visa" | "mastercard";
+
+export interface PaymentMethod {
+  id: string;
+  kind: PayKind;
+  label: string; // e.g. "Efectivo" or "•••• 4242"
+  holder?: string;
+  isDefault?: boolean;
+}
+
 interface UserData {
   places: SavedPlace[];
   trips: TripRecord[];
+  payments?: PaymentMethod[];
 }
 
 type Store = Record<string, UserData>;
@@ -48,8 +59,13 @@ function seedPlaces(): SavedPlace[] {
   return SAVED_PLACES.map((p, i) => ({ ...p, id: `pl_${i}`, icon: icons[i] ?? "star" }));
 }
 
+function seedPayments(): PaymentMethod[] {
+  return [{ id: "pay_cash", kind: "cash", label: "Efectivo", isDefault: true }];
+}
+
 function ensure(store: Store, userId: string): UserData {
-  if (!store[userId]) store[userId] = { places: seedPlaces(), trips: [] };
+  if (!store[userId]) store[userId] = { places: seedPlaces(), trips: [], payments: seedPayments() };
+  if (!store[userId].payments) store[userId].payments = seedPayments();
   return store[userId];
 }
 
@@ -92,4 +108,39 @@ export function addTrip(userId: string, trip: Omit<TripRecord, "id">): TripRecor
   data.trips.push(rec);
   save(s);
   return rec;
+}
+
+// ---- payment methods ----
+export function getPayments(userId: string): PaymentMethod[] {
+  const s = load();
+  const data = ensure(s, userId);
+  save(s);
+  return data.payments!;
+}
+
+export function addPayment(userId: string, pm: Omit<PaymentMethod, "id">): PaymentMethod[] {
+  const s = load();
+  const data = ensure(s, userId);
+  data.payments!.push({ ...pm, id: rid("pay_") });
+  save(s);
+  return data.payments!;
+}
+
+export function removePayment(userId: string, id: string): PaymentMethod[] {
+  const s = load();
+  const data = ensure(s, userId);
+  if (id === "pay_cash") return data.payments!; // cash is permanent
+  let list = data.payments!.filter((p) => p.id !== id);
+  if (!list.some((p) => p.isDefault) && list.length) list[0].isDefault = true;
+  data.payments = list;
+  save(s);
+  return list;
+}
+
+export function setDefaultPayment(userId: string, id: string): PaymentMethod[] {
+  const s = load();
+  const data = ensure(s, userId);
+  data.payments = data.payments!.map((p) => ({ ...p, isDefault: p.id === id }));
+  save(s);
+  return data.payments!;
 }

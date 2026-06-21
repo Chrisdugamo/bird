@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import MapView from "../components/MapView";
 import Logo from "../components/Logo";
 import AccountMenu from "../components/AccountMenu";
+import BottomNav from "../components/BottomNav";
 import { useApp } from "../lib/store";
 import { SAVED_PLACES, SUGGESTED_DESTINATIONS } from "../lib/mockData";
 import { spawnDrivers } from "../lib/mockData";
@@ -13,7 +14,7 @@ import { getRoute } from "../lib/routing";
 import { getCurrentPosition, reverseGeocode } from "../lib/location";
 import type { Place, LatLng } from "../lib/types";
 import { useAuth } from "../lib/auth/AuthContext";
-import { addTrip, getSavedPlaces, SavedPlace } from "../lib/userData";
+import { addTrip, getSavedPlaces, getPayments, SavedPlace } from "../lib/userData";
 import PlaceSearch from "../components/PlaceSearch";
 
 const sheet = {
@@ -171,8 +172,11 @@ export default function RiderApp() {
         </button>
       )}
 
+      {/* floating bottom nav — only on the entry screen */}
+      {phase === "where" && <BottomNav />}
+
       {/* bottom sheet */}
-      <div className="absolute inset-x-0 bottom-0 z-[1100] p-3 sm:p-4">
+      <div className={`absolute inset-x-0 bottom-0 z-[1100] p-3 sm:p-4 ${phase === "where" ? "pb-28" : ""}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={phase}
@@ -305,7 +309,10 @@ function PlaceIcon({ label }: { label: string }) {
 
 function Quotes({ onBack, onConfirm }: { onBack: () => void; onConfirm: () => void }) {
   const { quotes, selectedClass, selectClass, dropoff, routeLoading } = useApp();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const metrics = quotes[0];
+  const pay = user ? getPayments(user.id).find((p) => p.isDefault) : undefined;
   return (
     <div>
       <div className="mb-4 flex items-center gap-3">
@@ -372,13 +379,15 @@ function Quotes({ onBack, onConfirm }: { onBack: () => void; onConfirm: () => vo
         })}
       </div>
 
-      <div className="mt-4 flex items-center justify-between rounded-2xl bg-white/[0.03] px-4 py-3 text-sm">
-        <span className="flex items-center gap-2 text-white/70">
+      <button onClick={() => navigate("/app/pagos")} className="mt-4 flex w-full items-center justify-between rounded-2xl bg-white/[0.03] px-4 py-3 text-sm transition hover:bg-white/[0.06]">
+        <span className="flex items-center gap-2 text-white/80">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-          •••• 4242
+          {pay ? pay.label : "Efectivo"}
         </span>
-        <span className="text-white/40">Visa · Cambiar</span>
-      </div>
+        <span className="flex items-center gap-1 text-white/40">Cambiar
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </span>
+      </button>
 
       <button onClick={onConfirm} disabled={quotes.length === 0} className="btn-primary mt-4 w-full">
         {quotes.length === 0
