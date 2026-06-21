@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #05070a;
+  color: #eef3f1;
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #1b242f;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #28323f;
+}
+
+@layer components {
+  .glass {
+    background: rgba(14, 20, 27, 0.72);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-strong {
+    background: rgba(10, 14, 19, 0.88);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-2xl bg-bird-gradient px-6 py-3.5 font-display font-semibold text-ink-950 shadow-glow transition-all duration-300 hover:shadow-glow hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-3.5 font-display font-medium text-white/90 transition-all duration-300 hover:bg-white/[0.07] hover:border-white/20 active:scale-[0.98];
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-bird-200 via-bird-400 to-bird-500 bg-clip-text text-transparent;
+  }
+}
+
+/* Leaflet dark theme tweaks */
+.leaflet-container {
+  background: #0a0e13;
+  font-family: "Inter", sans-serif;
+}
+.leaflet-tile {
+  filter: brightness(0.7) invert(1) contrast(0.85) hue-rotate(180deg) saturate(0.5) brightness(0.95);
+}
+.leaflet-control-attribution {
+  background: rgba(5, 7, 10, 0.6) !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: rgba(35, 217, 154, 0.6) !important;
+}
+.leaflet-control-zoom {
+  display: none;
+}
+.bird-marker {
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+}
